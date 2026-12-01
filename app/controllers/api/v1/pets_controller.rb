@@ -1,13 +1,11 @@
 module Api
   module V1
     class PetsController < ApplicationController
-      include Rails.application.routes.url_helpers
-
       skip_before_action :authenticate_user!, only: %i[index show]
 
       # GET /api/v1/pets
       def index
-        pets = Pet.active.includes(:breed, shelter: { address: :city }).where(status: :available)
+        pets = Pet.active.includes(:breed, shelter: { address: :city }).where(status: %i[available in_process])
 
         pets = pets.joins(:breed).where(breeds: { species: params[:species] }) if params[:species].present?
         pets = pets.where(breed_id: params[:breed_id]) if params[:breed_id].present?
@@ -15,6 +13,7 @@ module Api
         pets = pets.where(size: params[:size]) if params[:size].present?
         pets = pets.where(shelter_id: params[:shelter_id]) if params[:shelter_id].present?
         pets = pets.joins(shelter: :address).where(addresses: { city_id: params[:city_id] }) if params[:city_id].present?
+        pets = pets.joins(shelter: { address: :city }).where(cities: { state_id: params[:state_id] }) if params[:state_id].present?
 
         user_fav_ids = current_user ? current_user.favorites.pluck(:pet_id) : []
 
@@ -50,7 +49,7 @@ module Api
           gender: pet.gender,
           size: pet.size,
           status: pet.status,
-          image_url: first_photo ? rails_blob_url(first_photo, only_path: true) : nil,
+          image_url: attachment_url(first_photo),
           shelter_name: pet.shelter.name,
           is_favorite: favorite_ids.include?(pet.id)
         }
@@ -66,7 +65,7 @@ module Api
           weight: pet.weight,
           description: pet.description,
           status: pet.status,
-          images: pet.photos.attached? ? pet.photos.map { |p| rails_blob_url(p, only_path: true) } : [],
+          images: pet.photos.attached? ? pet.photos.map { |p| attachment_url(p) } : [],
           breed: {
             id: pet.breed&.id,
             name: pet.breed&.name,

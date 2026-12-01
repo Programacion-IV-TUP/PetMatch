@@ -1,8 +1,6 @@
 module Api
   module V1
     class AdoptionApplicationsController < ApplicationController
-      include Rails.application.routes.url_helpers
-
       # GET /api/v1/adoption_applications
       def index
         applications = current_user.adoption_applications.includes(pet: :shelter)
@@ -15,7 +13,8 @@ module Api
 
       # POST /api/v1/adoption_applications
       def create
-        app_params = params[:adoption_application] || params
+        app_params = params[:adoption_application].presence || params
+        raw_address = app_params[:address] || app_params[:address_attributes] || params[:address]
 
         pet = Pet.find_by(id: app_params[:pet_id])
 
@@ -40,7 +39,35 @@ module Api
           status: :pending
         )
 
-        if application.save
+        if raw_address.present?
+          current_user.address ||= current_user.build_address
+          current_user.address.assign_attributes(
+            street: raw_address[:street],
+            number: raw_address[:number],
+            floor: raw_address[:floor],
+            apartment: raw_address[:apartment],
+            zip_code: raw_address[:zip_code],
+            city_id: raw_address[:city_id]
+          )
+        elsif current_user.address.blank?
+          application.valid?
+          application.errors.add(:address, "is required")
+          return render json: {
+            status: 422,
+            code: "VALIDATION_ERROR",
+            errors: application.errors.as_json
+          }, status: :unprocessable_entity
+        end
+
+        address_valid = current_user.address.valid?
+        app_valid = application.valid?
+
+        if address_valid && app_valid
+          ActiveRecord::Base.transaction do
+            current_user.save! if raw_address.present?
+            application.save!
+          end
+
           AdoptionApplicationMailer.application_submitted(application, locale: I18n.locale).deliver_later if defined?(AdoptionApplicationMailer)
           AdoptionApplicationMailer.new_application_notice(application, locale: I18n.locale).deliver_later if defined?(AdoptionApplicationMailer)
 
@@ -49,10 +76,11 @@ module Api
             data: application_payload(application)
           }, status: :created
         else
+          errors = application.errors.as_json.merge(current_user.address.errors.as_json)
           render json: {
             status: 422,
             code: "VALIDATION_ERROR",
-            errors: application.errors.as_json
+            errors: errors
           }, status: :unprocessable_entity
         end
       end
@@ -109,7 +137,7 @@ module Api
             id: application.pet.id,
             name: application.pet.name,
             shelter_name: application.pet.shelter.name,
-            image_url: first_photo ? rails_blob_url(first_photo, only_path: true) : nil
+            image_url: attachment_url(first_photo)
           }
         }
       end

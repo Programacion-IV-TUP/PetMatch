@@ -2,6 +2,7 @@ module Api
   module V1
     class ApplicationController < ActionController::API
       include ActionController::HttpAuthentication::Token::ControllerMethods
+      include Rails.application.routes.url_helpers
 
       rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
       rescue_from StandardError, with: :render_internal_server_error
@@ -56,6 +57,13 @@ module Api
           status: 500,
           code: "INTERNAL_SERVER_ERROR"
         }, status: :internal_server_error
+      end
+
+      def attachment_url(attachment)
+        return nil unless attachment
+        return nil if attachment.respond_to?(:attached?) && !attachment.attached?
+
+        rails_blob_url(attachment, host: request.base_url)
       end
     end
   end

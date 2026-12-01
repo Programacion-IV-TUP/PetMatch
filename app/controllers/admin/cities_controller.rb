@@ -4,7 +4,7 @@ module Admin
     before_action :authorize_admin!, only: %i[destroy] # Solo el Admin puede eliminar
 
     def index
-      @pagy, @cities = pagy(City.order(:name), items: 10)
+      @pagy, @cities = pagy(City.includes(:state).order(:name), items: 10)
       @city = City.new
     end
 
@@ -14,7 +14,7 @@ module Admin
       if @city.save
         redirect_to admin_cities_path, notice: t(".success")
       else
-        @pagy, @cities = pagy(City.order(:name), items: 10)
+        @pagy, @cities = pagy(City.includes(:state).order(:name), items: 10)
         flash.now[:alert] = t("admin.shared.form_error_header")
         render :index, status: :unprocessable_entity
       end
@@ -41,7 +41,7 @@ module Admin
     end
 
     def city_params
-      params.require(:city).permit(:name, :state)
+      params.require(:city).permit(:name, :state_id)
     end
   end
 end

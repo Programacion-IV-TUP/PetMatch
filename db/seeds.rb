@@ -4,9 +4,9 @@
 puts "🌱 Populating initial database records..."
 
 # -----------------------------------------------------------------------------
-# 1. CITIES (15 records)
+# 1. STATES & CITIES (15 records)
 # -----------------------------------------------------------------------------
-puts "📍 Creating Cities..."
+puts "📍 Creating States & Cities..."
 
 cities_data = [
   { name: "La Plata", state: "Buenos Aires" },
@@ -27,10 +27,11 @@ cities_data = [
 ]
 
 cities = cities_data.map do |data|
-  City.find_or_create_by!(name: data[:name], state: data[:state])
+  state = State.find_or_create_by!(name: data[:state])
+  City.find_or_create_by!(name: data[:name], state: state)
 end
 
-puts "  └─ #{City.count} cities available."
+puts "  └─ #{State.count} states and #{City.count} cities available."
 
 # -----------------------------------------------------------------------------
 # 2. ADDRESSES (15 records using city_id FK)

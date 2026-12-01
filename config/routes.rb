@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       resources :adoption_applications, only: %i[index create update destroy]
       resources :favorites, only: %i[index create destroy]
       resources :breeds, only: :index
+      resources :states, only: :index
       resources :cities, only: :index
     end
   end

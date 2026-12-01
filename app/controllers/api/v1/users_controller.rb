@@ -21,7 +21,7 @@ module Api
         user.role = :adopter
         user.active = true
 
-        # Explicit construction of the required address
+        # Optional construction of the address if provided
         if raw_address.present?
           user.build_address(
             street: raw_address[:street],
@@ -33,13 +33,6 @@ module Api
           )
         elsif raw_user[:address_id].present?
           user.address_id = raw_user[:address_id]
-        else
-          user.errors.add(:address, "is required")
-          return render json: {
-            status: 422,
-            code: "VALIDATION_ERROR",
-            errors: user.errors.as_json
-          }, status: :unprocessable_entity
         end
 
         if user.save

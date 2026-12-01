@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe AdoptionApplication, type: :model do
-  let!(:city) { City.create!(name: "La Plata", state: "Buenos Aires") }
+  let!(:state) { State.create!(name: "Buenos Aires") }
+  let!(:city) { City.create!(name: "La Plata", state: state) }
   let!(:address) { Address.create!(street: "Calle 7", number: "850", city: city) }
   let!(:shelter) { Shelter.create!(name: "Refugio Patitas", email: "patitas@refugio.org", phone: "+542214445566", address: address) }
   let!(:breed) { Breed.create!(name: "Mestizo", species: :dog) }

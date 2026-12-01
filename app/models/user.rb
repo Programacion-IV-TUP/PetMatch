@@ -3,7 +3,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
 
   belongs_to :shelter, optional: true
-  belongs_to :address, autosave: true
+  belongs_to :address, optional: true, autosave: true
 
   has_many :adoption_applications, dependent: :destroy
   has_many :favorites, dependent: :destroy

@@ -66,6 +66,12 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
+                                "required": [
+                                    "first_name",
+                                    "last_name",
+                                    "email",
+                                    "password"
+                                ],
                                 "properties": {
                                     "first_name": {
                                         "type": "string",
@@ -86,23 +92,6 @@
                                     "phone": {
                                         "type": "string",
                                         "example": "+542211234567"
-                                    },
-                                    "address": {
-                                        "type": "object",
-                                        "properties": {
-                                            "street": {
-                                                "type": "string",
-                                                "example": "Calle 7"
-                                            },
-                                            "number": {
-                                                "type": "string",
-                                                "example": "850"
-                                            },
-                                            "city_id": {
-                                                "type": "integer",
-                                                "example": 1
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -293,6 +282,13 @@
                         }
                     },
                     {
+                        "name": "state_id",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
                         "name": "city_id",
                         "in": "query",
                         "schema": {
@@ -469,6 +465,29 @@
                                     "notes": {
                                         "type": "string",
                                         "example": "Tengo patio cerrado"
+                                    },
+                                    "address": {
+                                        "type": "object",
+                                        "description": "Obligatoria si el usuario aún no tiene una dirección registrada (si se envía, crea o actualiza la dirección del usuario).",
+                                        "required": [
+                                            "street",
+                                            "number",
+                                            "city_id"
+                                        ],
+                                        "properties": {
+                                            "street": {
+                                                "type": "string",
+                                                "example": "Calle 7"
+                                            },
+                                            "number": {
+                                                "type": "string",
+                                                "example": "850"
+                                            },
+                                            "city_id": {
+                                                "type": "integer",
+                                                "example": 1
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -593,12 +612,36 @@
                 }
             }
         },
+        "/states": {
+            "get": {
+                "tags": [
+                    "Catálogos Auxiliares"
+                ],
+                "summary": "Listar provincias / estados disponibles",
+                "responses": {
+                    "200": {
+                        "description": "Listado de provincias / estados"
+                    }
+                }
+            }
+        },
         "/cities": {
             "get": {
                 "tags": [
                     "Catálogos Auxiliares"
                 ],
                 "summary": "Listar ciudades disponibles",
+                "parameters": [
+                    {
+                        "name": "state_id",
+                        "in": "query",
+                        "required": false,
+                        "description": "Filtrar ciudades por provincia / estado",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Listado de ciudades"

@@ -33,8 +33,9 @@
     <script>
         window.onload = function () {
             const ui = SwaggerUIBundle({
-                url: "/swagger.json",
+                url: "/swagger.json?v=" + Date.now(),
                 dom_id: '#swagger-ui',
+                validatorUrl: null,
                 deepLinking: true,
                 presets: [
                     SwaggerUIBundle.presets.apis,

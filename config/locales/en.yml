@@ -34,6 +34,7 @@ en:
       medical_record: "Medical Record"
       shelter: "Shelter"
       city: "City"
+      state: "State"
       breed: "Breed"
 
     attributes:
@@ -88,6 +89,7 @@ en:
       city:
         name: "Name"
         state: "State"
+        state_id: "State"
 
       breed:
         name: "Name"

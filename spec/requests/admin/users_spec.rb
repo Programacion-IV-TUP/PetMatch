@@ -1,7 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe "Admin::Users", type: :request do
-  let(:city) { City.create!(name: "La Plata", state: "Buenos Aires") }
+  let(:state) { State.create!(name: "Buenos Aires") }
+  let(:city) { City.create!(name: "La Plata", state: state) }
   let(:address) { Address.create!(street: "Calle 7", number: "123", city: city) }
   let(:admin) { User.create!(first_name: "Admin", last_name: "User", email_address: "admin@test.com", password: "password123", address: address, role: :admin) }
   let(:target_user) { User.create!(first_name: "Juan", last_name: "Pérez", email_address: "juan@test.com", password: "password123", address: address) }

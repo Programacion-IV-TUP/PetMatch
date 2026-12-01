@@ -1,8 +1,6 @@
 module Api
   module V1
     class FavoritesController < ApplicationController
-      include Rails.application.routes.url_helpers
-
       # GET /api/v1/favorites
       def index
         favorites = current_user.favorites.includes(pet: :shelter)
@@ -17,7 +15,7 @@ module Api
                 id: fav.pet.id,
                 name: fav.pet.name,
                 age_months: fav.pet.age_months,
-                image_url: first_photo ? rails_blob_url(first_photo, only_path: true) : nil
+                image_url: attachment_url(first_photo)
               }
             }
           }
