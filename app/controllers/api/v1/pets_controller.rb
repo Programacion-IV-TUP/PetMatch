@@ -7,7 +7,7 @@ module Api
 
       # GET /api/v1/pets
       def index
-        pets = Pet.active.includes(:breed, shelter: { address: :city }).where(status: :available)
+        pets = Pet.active.includes(:breed, shelter: { address: :city }).where(status: %i[available in_process])
 
         pets = pets.joins(:breed).where(breeds: { species: params[:species] }) if params[:species].present?
         pets = pets.where(breed_id: params[:breed_id]) if params[:breed_id].present?
@@ -15,6 +15,7 @@ module Api
         pets = pets.where(size: params[:size]) if params[:size].present?
         pets = pets.where(shelter_id: params[:shelter_id]) if params[:shelter_id].present?
         pets = pets.joins(shelter: :address).where(addresses: { city_id: params[:city_id] }) if params[:city_id].present?
+        pets = pets.joins(shelter: { address: :city }).where(cities: { state_id: params[:state_id] }) if params[:state_id].present?
 
         user_fav_ids = current_user ? current_user.favorites.pluck(:pet_id) : []
 

@@ -5,11 +5,12 @@ module Api
 
       # GET /api/v1/cities
       def index
-        cities = City.all.map { |c| { id: c.id, name: c.name } }
+        cities = City.order(:name)
+        cities = cities.where(state_id: params[:state_id]) if params[:state_id].present?
 
         render json: {
           status: 200,
-          data: cities
+          data: cities.map { |c| { id: c.id, name: c.name, state_id: c.state_id } }
         }, status: :ok
       end
     end

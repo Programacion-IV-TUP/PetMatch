@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_22_205905) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_202000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -76,8 +76,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_22_205905) do
   create_table "cities", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "name"
-    t.string "state"
+    t.integer "state_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["state_id"], name: "index_cities_on_state_id"
   end
 
   create_table "favorites", force: :cascade do |t|
@@ -144,6 +145,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_22_205905) do
     t.index ["address_id"], name: "index_shelters_on_address_id"
   end
 
+  create_table "states", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_states_on_name", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.boolean "active", default: true
     t.integer "address_id"
@@ -167,6 +175,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_22_205905) do
   add_foreign_key "addresses", "cities"
   add_foreign_key "adoption_applications", "pets"
   add_foreign_key "adoption_applications", "users"
+  add_foreign_key "cities", "states"
   add_foreign_key "favorites", "pets"
   add_foreign_key "favorites", "users"
   add_foreign_key "medical_records", "pets"

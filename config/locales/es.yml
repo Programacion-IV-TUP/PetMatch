@@ -34,6 +34,7 @@ es:
       medical_record: "Registro Médico"
       shelter: "Refugio"
       city: "Ciudad"
+      state: "Provincia / Estado"
       breed: "Raza"
 
     attributes:
@@ -88,6 +89,7 @@ es:
       city:
         name: "Nombre"
         state: "Provincia"
+        state_id: "Provincia"
 
       breed:
         name: "Nombre"

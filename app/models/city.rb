@@ -1,6 +1,6 @@
 class City < ApplicationRecord
-    has_many :addresses, dependent: :restrict_with_error
+  belongs_to :state
+  has_many :addresses, dependent: :restrict_with_error
 
-    validates :name, presence: true, uniqueness: { scope: :state, case_sensitive: false }
-    validates :state, presence: true
+  validates :name, presence: true, uniqueness: { scope: :state_id, case_sensitive: false }
 end
