@@ -19,4 +19,3 @@ RSpec.describe "Api::V1::States", type: :request do
     end
   end
 end
-

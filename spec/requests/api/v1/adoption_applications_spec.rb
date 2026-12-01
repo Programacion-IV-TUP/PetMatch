@@ -41,6 +41,8 @@ RSpec.describe "Api::V1::AdoptionApplications", type: :request do
 
     context "cuando el usuario no tiene dirección previa y envía la dirección en la solicitud" do
       it "crea la dirección del usuario y registra la solicitud con status 201" do
+        pet.photos.attach(io: File.open(Rails.root.join("public/icon.png")), filename: "icon.png", content_type: "image/png")
+
         expect {
           post "/api/v1/adoption_applications", params: valid_payload, headers: headers
         }.to change(AdoptionApplication, :count).by(1)
@@ -50,6 +52,7 @@ RSpec.describe "Api::V1::AdoptionApplications", type: :request do
         json = JSON.parse(response.body)
         expect(json["status"]).to eq(201)
         expect(json["data"]["housing_type"]).to eq("house")
+        expect(json["data"]["pet"]["image_url"]).to start_with("http://www.example.com/rails/active_storage/blobs/")
 
         adopter.reload
         expect(adopter.address).to be_present
@@ -109,12 +112,13 @@ RSpec.describe "Api::V1::AdoptionApplications", type: :request do
         invalid_payload = valid_payload.merge(
           address: { street: "Calle 7", number: "", city_id: city.id }
         )
+        initial_address_count = Address.count
 
         expect {
           post "/api/v1/adoption_applications", params: invalid_payload, headers: headers
-        }.to change(AdoptionApplication, :count).by(0)
-         .and change(Address, :count).by(0)
+        }.not_to change(AdoptionApplication, :count)
 
+        expect(Address.count).to eq(initial_address_count)
         expect(response).to have_http_status(:unprocessable_entity)
         json = JSON.parse(response.body)
         expect(json["code"]).to eq("VALIDATION_ERROR")
@@ -123,4 +127,3 @@ RSpec.describe "Api::V1::AdoptionApplications", type: :request do
     end
   end
 end
-

@@ -32,4 +32,3 @@ RSpec.describe "Api::V1::Cities", type: :request do
     end
   end
 end
-

@@ -1,8 +1,6 @@
 module Api
   module V1
     class AdoptionApplicationsController < ApplicationController
-      include Rails.application.routes.url_helpers
-
       # GET /api/v1/adoption_applications
       def index
         applications = current_user.adoption_applications.includes(pet: :shelter)
@@ -139,7 +137,7 @@ module Api
             id: application.pet.id,
             name: application.pet.name,
             shelter_name: application.pet.shelter.name,
-            image_url: first_photo ? rails_blob_url(first_photo, only_path: true) : nil
+            image_url: attachment_url(first_photo)
           }
         }
       end

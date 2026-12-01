@@ -19,8 +19,10 @@ RSpec.describe "Api::V1::Pets", type: :request do
   let(:dog_breed) { Breed.create!(name: "Labrador", species: :dog) }
   let(:cat_breed) { Breed.create!(name: "Siamés", species: :cat) }
 
+  let!(:milo) { Pet.create!(name: "Milo", age_months: 24, gender: :male, size: :large, status: :available, breed: dog_breed, shelter: shelter_lp) }
+
   before do
-    Pet.create!(name: "Milo", age_months: 24, gender: :male, size: :large, status: :available, breed: dog_breed, shelter: shelter_lp)
+    milo.photos.attach(io: File.open(Rails.root.join("public/icon.png")), filename: "icon.png", content_type: "image/png")
     Pet.create!(name: "Luna", age_months: 6, gender: :female, size: :small, status: :available, breed: cat_breed, shelter: shelter_mdp)
     Pet.create!(name: "Toby", age_months: 12, gender: :male, size: :small, status: :available, breed: dog_breed, shelter: shelter_ros)
   end
@@ -36,6 +38,7 @@ RSpec.describe "Api::V1::Pets", type: :request do
         expect(json["data"]).to be_an(Array)
         expect(json["data"].length).to eq(1)
         expect(json["data"].first["name"]).to eq("Milo")
+        expect(json["data"].first["image_url"]).to start_with("http://www.example.com/rails/active_storage/blobs/")
       end
 
       it "filtra mascotas por state_id a través de la ubicación del refugio" do
@@ -66,6 +69,19 @@ RSpec.describe "Api::V1::Pets", type: :request do
 
         expect(json["data"]).to be_empty
       end
+    end
+  end
+
+  describe "GET /api/v1/pets/:id" do
+    it "devuelve URLs absolutas en el arreglo images" do
+      get "/api/v1/pets/#{milo.id}"
+
+      expect(response).to have_http_status(:ok)
+      json = JSON.parse(response.body)
+
+      expect(json["data"]["images"]).to be_an(Array)
+      expect(json["data"]["images"].length).to eq(1)
+      expect(json["data"]["images"].first).to start_with("http://www.example.com/rails/active_storage/blobs/")
     end
   end
 end
